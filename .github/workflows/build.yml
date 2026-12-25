@@ -21,8 +21,13 @@ jobs:
           cache: true
       - name: Generate android project
         run: flutter create --platforms=android --org com.femmexl --project-name hanju_app .
-      - name: Bump Kotlin plugin
-        run: sed -i 's/id "org.jetbrains.kotlin.android" version "[^"]*"/id "org.jetbrains.kotlin.android" version "2.0.21"/' android/settings.gradle && cat android/settings.gradle
+      - name: Bump AGP / Kotlin / Gradle
+        run: |
+          sed -i 's/id "com.android.application" version "[^"]*"/id "com.android.application" version "8.3.2"/' android/settings.gradle
+          sed -i 's/id "org.jetbrains.kotlin.android" version "[^"]*"/id "org.jetbrains.kotlin.android" version "2.0.21"/' android/settings.gradle
+          sed -i 's|gradle-.*-all.zip|gradle-8.6-all.zip|' android/gradle/wrapper/gradle-wrapper.properties
+          cat android/settings.gradle
+          cat android/gradle/wrapper/gradle-wrapper.properties
       - run: flutter pub get
       - run: flutter build apk --release
       - uses: actions/upload-artifact@v4
