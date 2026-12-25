@@ -157,10 +157,15 @@ class SentenceDetailPage extends StatelessWidget {
             children: [
               for (final j in jamos)
                 GestureDetector(
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => JamoDetailPage(ch: j)),
-                  ),
+                  onTap: () {
+                    final idx = appState.jamoTeach.indexWhere((e) => e.ch == j);
+                    if (idx >= 0) {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => JamoDetailPage(index: idx)),
+                      );
+                    }
+                  },
                   child: Container(
                     width: 44,
                     height: 44,

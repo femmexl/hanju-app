@@ -95,7 +95,7 @@ class _GrammarPageState extends State<GrammarPage> {
                         : null,
                     onTap: () => Navigator.push(
                       context,
-                      MaterialPageRoute(builder: (_) => GrammarDetailPage(key: e.key)),
+                      MaterialPageRoute(builder: (_) => GrammarDetailPage(grammarKey: e.key)),
                     ),
                   ),
                 );
@@ -109,11 +109,12 @@ class _GrammarPageState extends State<GrammarPage> {
 }
 
 class GrammarDetailPage extends StatelessWidget {
-  final String key;
-  const GrammarDetailPage({super.key, required this.key});
+  final String grammarKey;
+  const GrammarDetailPage({super.key, required this.grammarKey});
 
   @override
   Widget build(BuildContext context) {
+    final key = grammarKey;
     final e = appState.grammarIndex[key];
     if (e == null) {
       return Scaffold(appBar: AppBar(title: Text(key)), body: const Center(child: Text('没有这个语法')));
