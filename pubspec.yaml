@@ -22,3 +22,6 @@ flutter:
   assets:
     - assets/content.json
     - assets/audio/
+    - assets/audio_word/
+    - assets/audio_grammar/
+    - assets/jamo/

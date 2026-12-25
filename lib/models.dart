@@ -1,31 +1,45 @@
-// 数据模型
+// 数据模型（v2：多剧 + 敬语 + 罗马音 + 40音教学）
+
 class WordItem {
   final String w;
   final String pos;
   final String zh;
   final String note;
-  WordItem({required this.w, required this.pos, required this.zh, required this.note});
+  final String roman;
+  WordItem({required this.w, required this.pos, required this.zh, required this.note, required this.roman});
 
   factory WordItem.fromJson(Map<String, dynamic> j) => WordItem(
         w: (j['w'] ?? '').toString(),
         pos: (j['pos'] ?? '').toString(),
         zh: (j['zh'] ?? '').toString(),
         note: (j['note'] ?? '').toString(),
+        roman: (j['roman'] ?? '').toString(),
       );
 }
 
 class GrammarItem {
   final String name;
+  final String key;
   final String level;
   final String use;
   final String note;
-  GrammarItem({required this.name, required this.level, required this.use, required this.note});
+  final String roman;
+  GrammarItem({
+    required this.name,
+    required this.key,
+    required this.level,
+    required this.use,
+    required this.note,
+    required this.roman,
+  });
 
   factory GrammarItem.fromJson(Map<String, dynamic> j) => GrammarItem(
         name: (j['name'] ?? '').toString(),
+        key: (j['key'] ?? j['name'] ?? '').toString(),
         level: (j['level'] ?? '').toString(),
         use: (j['use'] ?? '').toString(),
         note: (j['note'] ?? '').toString(),
+        roman: (j['roman'] ?? '').toString(),
       );
 }
 
@@ -77,8 +91,35 @@ class SpokenDiff {
       );
 }
 
+class Politeness {
+  final String level;   // 半语 / 해요体 / 합니다体 / 하십시오体 / 混合
+  final bool isPolite;
+  final String why;
+  Politeness({required this.level, required this.isPolite, required this.why});
+
+  factory Politeness.fromJson(Map<String, dynamic>? j) {
+    j ??= {};
+    return Politeness(
+      level: (j['level'] ?? '').toString(),
+      isPolite: j['is_polite'] == true,
+      why: (j['why'] ?? '').toString(),
+    );
+  }
+
+  String get shortLabel {
+    if (level.isEmpty) return '';
+    if (level.contains('半语')) return '非敬语 · 半语';
+    if (level.contains('해요')) return '敬语 · 해요体';
+    if (level.contains('합니다')) return '敬语 · 합니다体';
+    if (level.contains('하십시오')) return '敬语 · 하십시오体';
+    return '敬语 · $level';
+  }
+}
+
 class Sentence {
   final String id;
+  final String drama;
+  final String dramaZh;
   final String ep;
   final String tc;
   final String ko;
@@ -95,9 +136,12 @@ class Sentence {
   final String bookVersion;
   final List<SpokenDiff> spoken;
   final String summary;
+  final Politeness politeness;
 
   Sentence({
     required this.id,
+    required this.drama,
+    required this.dramaZh,
     required this.ep,
     required this.tc,
     required this.ko,
@@ -114,18 +158,27 @@ class Sentence {
     required this.bookVersion,
     required this.spoken,
     required this.summary,
+    required this.politeness,
   });
 
   factory Sentence.fromJson(Map<String, dynamic> j) => Sentence(
         id: (j['id'] ?? '').toString(),
+        drama: (j['drama'] ?? '').toString(),
+        dramaZh: (j['drama_zh'] ?? '').toString(),
         ep: (j['ep'] ?? '').toString(),
         tc: (j['tc'] ?? '').toString(),
         ko: (j['ko'] ?? '').toString(),
         roman: (j['roman'] ?? '').toString(),
         zh: (j['zh'] ?? '').toString(),
-        words: ((j['words'] ?? []) as List).map((e) => WordItem.fromJson(e as Map<String, dynamic>)).toList(),
-        grammar: ((j['grammar'] ?? []) as List).map((e) => GrammarItem.fromJson(e as Map<String, dynamic>)).toList(),
-        sound: ((j['sound'] ?? []) as List).map((e) => SoundItem.fromJson(e as Map<String, dynamic>)).toList(),
+        words: ((j['words'] ?? []) as List)
+            .map((e) => WordItem.fromJson(e as Map<String, dynamic>))
+            .toList(),
+        grammar: ((j['grammar'] ?? []) as List)
+            .map((e) => GrammarItem.fromJson(e as Map<String, dynamic>))
+            .toList(),
+        sound: ((j['sound'] ?? []) as List)
+            .map((e) => SoundItem.fromJson(e as Map<String, dynamic>))
+            .toList(),
         tip: (j['tip'] ?? '').toString(),
         pattern: (j['pattern'] ?? '').toString(),
         speaker: (j['speaker'] ?? '').toString(),
@@ -136,18 +189,89 @@ class Sentence {
             .map((e) => SpokenDiff.fromJson(e as Map<String, dynamic>))
             .toList(),
         summary: (j['summary'] ?? '').toString(),
+        politeness: Politeness.fromJson(j['politeness'] as Map<String, dynamic>?),
+      );
+}
+
+class Drama {
+  final String slug;
+  final String zh;
+  final String en;
+  final List<Sentence> sentences;
+  Drama({required this.slug, required this.zh, required this.en, required this.sentences});
+
+  factory Drama.fromJson(Map<String, dynamic> j) => Drama(
+        slug: (j['slug'] ?? '').toString(),
+        zh: (j['zh'] ?? '').toString(),
+        en: (j['en'] ?? '').toString(),
+        sentences: ((j['sentences'] ?? []) as List)
+            .map((e) => Sentence.fromJson(e as Map<String, dynamic>))
+            .toList(),
+      );
+}
+
+class JamoExample {
+  final String word;
+  final String zh;
+  final String roman;
+  JamoExample({required this.word, required this.zh, required this.roman});
+
+  factory JamoExample.fromJson(Map<String, dynamic> j) => JamoExample(
+        word: (j['word'] ?? '').toString(),
+        zh: (j['zh'] ?? '').toString(),
+        roman: (j['roman'] ?? '').toString(),
+      );
+}
+
+class JamoTeach {
+  final String ch;
+  final String name;
+  final String roman;
+  final String mouth;
+  final String tip;
+  final List<JamoExample> examples;
+  JamoTeach({
+    required this.ch,
+    required this.name,
+    required this.roman,
+    required this.mouth,
+    required this.tip,
+    required this.examples,
+  });
+
+  factory JamoTeach.fromJson(Map<String, dynamic> j) => JamoTeach(
+        ch: (j['ch'] ?? '').toString(),
+        name: (j['name'] ?? '').toString(),
+        roman: (j['roman'] ?? '').toString(),
+        mouth: (j['mouth'] ?? '').toString(),
+        tip: (j['tip'] ?? '').toString(),
+        examples: ((j['examples'] ?? []) as List)
+            .map((e) => JamoExample.fromJson(e as Map<String, dynamic>))
+            .toList(),
       );
 }
 
 class Content {
-  final String drama;
-  final List<Sentence> sentences;
-  Content({required this.drama, required this.sentences});
+  final List<Drama> dramas;
+  final List<JamoTeach> jamo;
+  final Map<String, String> wordAudio;
+  final Map<String, String> grammarAudio;
+
+  Content({
+    required this.dramas,
+    required this.jamo,
+    required this.wordAudio,
+    required this.grammarAudio,
+  });
 
   factory Content.fromJson(Map<String, dynamic> j) => Content(
-        drama: (j['drama'] ?? '').toString(),
-        sentences: ((j['sentences'] ?? []) as List)
-            .map((e) => Sentence.fromJson(e as Map<String, dynamic>))
+        dramas: ((j['dramas'] ?? []) as List)
+            .map((e) => Drama.fromJson(e as Map<String, dynamic>))
             .toList(),
+        jamo: ((j['jamo'] ?? []) as List)
+            .map((e) => JamoTeach.fromJson(e as Map<String, dynamic>))
+            .toList(),
+        wordAudio: ((j['word_audio'] ?? {}) as Map).map((k, v) => MapEntry(k.toString(), v.toString())),
+        grammarAudio: ((j['grammar_audio'] ?? {}) as Map).map((k, v) => MapEntry(k.toString(), v.toString())),
       );
 }

@@ -32,7 +32,7 @@ class MePage extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('${appState.content?.drama ?? ''}',
+                Text('${appState.drama?.zh ?? ''}',
                     style: TextStyle(color: Colors.white.withOpacity(0.8), fontSize: 13)),
                 const SizedBox(height: 12),
                 Row(
@@ -64,7 +64,7 @@ class MePage extends StatelessWidget {
               leading: const Icon(Icons.info_outline, color: Color(0xFF3A5A6E)),
               title: const Text('内容说明'),
               subtitle: Text(
-                  '台词取自《${appState.content?.drama ?? ''}》公开韩语字幕，仅作个人学习引用；语法与词义由 AI 分析、人工抽检，可能有疏漏。'),
+                  '台词取自《${appState.drama?.zh ?? ''}》公开韩语字幕，仅作个人学习引用；语法与词义由 AI 分析、人工抽检，可能有疏漏。'),
             ),
           ),
           Card(

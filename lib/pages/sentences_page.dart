@@ -12,7 +12,7 @@ class SentencesPage extends StatefulWidget {
 }
 
 class _SentencesPageState extends State<SentencesPage> {
-  String filter = 'all'; // all / fav / todo
+  String filter = 'all';
   String? ep;
 
   @override
@@ -40,7 +40,7 @@ class _SentencesPageState extends State<SentencesPage> {
             padding: const EdgeInsets.only(right: 16),
             child: Center(
               child: Text(
-                '${appState.content?.drama ?? ''} · ${all.length} 句',
+                '${all.length} 句',
                 style: TextStyle(fontSize: 12, color: Colors.grey[600]),
               ),
             ),
@@ -50,6 +50,29 @@ class _SentencesPageState extends State<SentencesPage> {
       body: ListView(
         padding: const EdgeInsets.only(bottom: 24),
         children: [
+          // 剧库切换
+          SizedBox(
+            height: 46,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              children: [
+                for (var i = 0; i < appState.dramas.length; i++)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+                    child: ChoiceChip(
+                      label: Text(appState.dramas[i].zh, style: const TextStyle(fontSize: 12)),
+                      selected: appState.dramaIndex == i,
+                      onSelected: (_) {
+                        setState(() => ep = null);
+                        appState.setDrama(i);
+                      },
+                      visualDensity: VisualDensity.compact,
+                    ),
+                  ),
+              ],
+            ),
+          ),
           if (today != null) _TodayCard(s: today),
           SizedBox(
             height: 44,
@@ -117,7 +140,7 @@ class _TodayCard extends StatelessWidget {
                   Text('今日一句',
                       style: TextStyle(color: Colors.white.withOpacity(0.8), fontSize: 12)),
                   const Spacer(),
-                  Text('EP${s.ep}',
+                  Text('${s.dramaZh} · EP${s.ep}',
                       style: TextStyle(color: Colors.white.withOpacity(0.7), fontSize: 12)),
                 ],
               ),
@@ -150,6 +173,7 @@ class _SentenceTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final learned = appState.learned.contains(s.id);
     final fav = appState.favorites.contains(s.id);
+    final p = s.politeness;
     return Card(
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
@@ -167,8 +191,26 @@ class _SentenceTile extends StatelessWidget {
                   Text('EP${s.ep}',
                       style: TextStyle(fontSize: 11, color: Colors.grey[500])),
                   const SizedBox(width: 8),
+                  if (p.level.isNotEmpty)
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                      decoration: BoxDecoration(
+                        color: p.isPolite ? const Color(0xFFE7F1EC) : const Color(0xFFF6EAE6),
+                        borderRadius: BorderRadius.circular(5),
+                      ),
+                      child: Text(
+                        p.isPolite ? '敬语' : '半语',
+                        style: TextStyle(
+                          fontSize: 9,
+                          color: p.isPolite ? const Color(0xFF3E7A5B) : const Color(0xFF9C5B45),
+                        ),
+                      ),
+                    ),
                   if (learned)
-                    const Icon(Icons.check_circle, size: 14, color: Color(0xFF4C8C6B)),
+                    const Padding(
+                      padding: EdgeInsets.only(left: 6),
+                      child: Icon(Icons.check_circle, size: 14, color: Color(0xFF4C8C6B)),
+                    ),
                   const Spacer(),
                   if (fav) const Icon(Icons.star, size: 14, color: Color(0xFFD9A441)),
                 ],

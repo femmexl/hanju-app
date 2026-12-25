@@ -46,6 +46,19 @@ class SentenceDetailPage extends StatelessWidget {
               children: [
                 Row(
                   children: [
+                    if (s.politeness.level.isNotEmpty)
+                      Container(
+                        margin: const EdgeInsets.only(right: 8),
+                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: s.politeness.isPolite
+                              ? const Color(0xFF2F6B4F)
+                              : const Color(0xFF8A4B36),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Text(s.politeness.shortLabel,
+                            style: const TextStyle(color: Colors.white, fontSize: 10)),
+                      ),
                     if (s.speaker.isNotEmpty)
                       Text('${s.speaker}${s.gender.isNotEmpty && s.gender != '未知' ? ' · ${s.gender}' : ''}',
                           style: TextStyle(color: Colors.white.withOpacity(0.7), fontSize: 12)),
@@ -228,6 +241,10 @@ class SentenceDetailPage extends StatelessWidget {
               Text(w.w,
                   style: const TextStyle(
                       fontSize: 16, fontWeight: FontWeight.w700, color: Color(0xFF1F2A30))),
+              const SizedBox(width: 6),
+              if (w.roman.isNotEmpty)
+                Text(w.roman,
+                    style: TextStyle(fontSize: 11, color: Colors.grey[500], fontStyle: FontStyle.italic)),
               const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
@@ -268,9 +285,20 @@ class SentenceDetailPage extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text(g.name,
-                    style: const TextStyle(
-                        fontSize: 16, fontWeight: FontWeight.w700, color: Color(0xFF1F2A30))),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    Text(g.name,
+                        style: const TextStyle(
+                            fontSize: 16, fontWeight: FontWeight.w700, color: Color(0xFF1F2A30))),
+                    const SizedBox(width: 6),
+                    if (g.roman.isNotEmpty)
+                      Text(g.roman,
+                          style: TextStyle(
+                              fontSize: 11, color: Colors.grey[500], fontStyle: FontStyle.italic)),
+                  ],
+                ),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
