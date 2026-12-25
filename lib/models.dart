@@ -42,6 +42,41 @@ class SoundItem {
       );
 }
 
+class Tone {
+  final String emotion;
+  final String pitch;
+  final String speed;
+  final String stress;
+  final String pause;
+  Tone({required this.emotion, required this.pitch, required this.speed, required this.stress, required this.pause});
+
+  factory Tone.fromJson(Map<String, dynamic>? j) {
+    j ??= {};
+    return Tone(
+      emotion: (j['emotion'] ?? '').toString(),
+      pitch: (j['pitch'] ?? '').toString(),
+      speed: (j['speed'] ?? '').toString(),
+      stress: (j['stress'] ?? '').toString(),
+      pause: (j['pause'] ?? '').toString(),
+    );
+  }
+}
+
+class SpokenDiff {
+  final String type;
+  final String book;
+  final String actual;
+  final String why;
+  SpokenDiff({required this.type, required this.book, required this.actual, required this.why});
+
+  factory SpokenDiff.fromJson(Map<String, dynamic> j) => SpokenDiff(
+        type: (j['type'] ?? '').toString(),
+        book: (j['book'] ?? '').toString(),
+        actual: (j['actual'] ?? '').toString(),
+        why: (j['why'] ?? '').toString(),
+      );
+}
+
 class Sentence {
   final String id;
   final String ep;
@@ -54,6 +89,12 @@ class Sentence {
   final List<SoundItem> sound;
   final String tip;
   final String pattern;
+  final String speaker;
+  final String gender;
+  final Tone tone;
+  final String bookVersion;
+  final List<SpokenDiff> spoken;
+  final String summary;
 
   Sentence({
     required this.id,
@@ -67,6 +108,12 @@ class Sentence {
     required this.sound,
     required this.tip,
     required this.pattern,
+    required this.speaker,
+    required this.gender,
+    required this.tone,
+    required this.bookVersion,
+    required this.spoken,
+    required this.summary,
   });
 
   factory Sentence.fromJson(Map<String, dynamic> j) => Sentence(
@@ -81,6 +128,14 @@ class Sentence {
         sound: ((j['sound'] ?? []) as List).map((e) => SoundItem.fromJson(e as Map<String, dynamic>)).toList(),
         tip: (j['tip'] ?? '').toString(),
         pattern: (j['pattern'] ?? '').toString(),
+        speaker: (j['speaker'] ?? '').toString(),
+        gender: (j['gender'] ?? '').toString(),
+        tone: Tone.fromJson(j['tone'] as Map<String, dynamic>?),
+        bookVersion: (j['book_version'] ?? '').toString(),
+        spoken: ((j['spoken'] ?? []) as List)
+            .map((e) => SpokenDiff.fromJson(e as Map<String, dynamic>))
+            .toList(),
+        summary: (j['summary'] ?? '').toString(),
       );
 }
 
